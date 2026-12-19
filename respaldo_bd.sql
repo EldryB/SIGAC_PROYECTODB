@@ -1,6 +1,6 @@
 -- MySQL dump 10.13  Distrib 8.0.46, for Linux (x86_64)
 --
--- Host: 127.0.0.1    Database: sigac_php
+-- Host: localhost    Database: sigac_php
 -- ------------------------------------------------------
 -- Server version	8.0.46-0ubuntu0.24.04.3
 
@@ -1066,7 +1066,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50003 TRIGGER `trg_tipos_comunicacion_after_insert` AFTER INSERT ON `tipos_comunicacion` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_tipos_comunicacion_after_insert` AFTER INSERT ON `tipos_comunicacion` FOR EACH ROW BEGIN
     INSERT INTO auditoria_logs (
         tabla_afectada,
         id_registro,
@@ -1105,7 +1105,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50003 TRIGGER `trg_tipos_comunicacion_after_update` AFTER UPDATE ON `tipos_comunicacion` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_tipos_comunicacion_after_update` AFTER UPDATE ON `tipos_comunicacion` FOR EACH ROW BEGIN
     DECLARE v_accion VARCHAR(10);
     IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
         SET v_accion = 'DELETE';
@@ -1157,7 +1157,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50003 TRIGGER `trg_tipos_comunicacion_after_delete` AFTER DELETE ON `tipos_comunicacion` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_tipos_comunicacion_after_delete` AFTER DELETE ON `tipos_comunicacion` FOR EACH ROW BEGIN
     INSERT INTO auditoria_logs (
         tabla_afectada,
         id_registro,
@@ -1395,6 +1395,157 @@ LOCK TABLES `usuarios` WRITE;
 INSERT INTO `usuarios` VALUES (1,1,1,'V-12345678','Administrador','General SIGAC','admin','$2y$10$kFfJyfm4PM1Z5h8RWq21Ne9in/m5JNgKwUWLYYCr1kciBOaCJNPXy','TODOS','2026-11-02 00:10:33',NULL,'2026-11-15 21:09:02',NULL,NULL,NULL),(2,3,1,'V-20000001','Carlos','Operador','operador','$2y$10$k88srbB9w2KJfim62BvAwOwsJLIf63fLVlzOuRVcHR/xToaMt.4La','AYUDAS','2026-11-28 23:15:15',NULL,'2026-12-19 00:41:50',1,NULL,NULL),(3,2,1,'V-20000002','Ana','Supervisora','supervisor','$2y$10$7scKT7Zl5RLrE9YwE26FgOCsDX7.DnkCvXSm/u.QAXENLlWft9U1m','TODOS','2026-11-28 23:15:15',NULL,NULL,NULL,NULL,NULL),(4,4,1,'V-20000003','Laura','Gestora','solicitantes','$2y$10$ThFdFZixgnwuzi89i.hdIe7yttYD/OG4QtmJ39cHoOIceu7xjIpj2','AYUDAS','2026-11-28 23:31:36',NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `usuarios` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Dumping routines for database 'sigac_php'
+--
+/*!50003 DROP PROCEDURE IF EXISTS `sp_autenticar_usuario` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`sigac_user`@`localhost` PROCEDURE `sp_autenticar_usuario`(
+    IN p_correo VARCHAR(150)
+)
+BEGIN
+    SELECT 
+        u.id_usuario,
+        u.id_rol,
+        u.password_hash,
+        u.nombres,
+        u.apellidos,
+        u.modulo_acceso,
+        c.correo,
+        r.nombre AS rol_nombre,
+        eu.codigo AS estado_codigo
+    FROM usuarios u
+    INNER JOIN roles r ON u.id_rol = r.id_rol AND r.activo = 1
+    INNER JOIN usuario_correos c ON u.id_usuario = c.id_usuario AND c.correo = p_correo AND c.deleted_at IS NULL
+    LEFT JOIN estados_usuarios eu ON u.id_estado_usuario = eu.id_estado_usuario
+    WHERE u.deleted_at IS NULL
+    LIMIT 1;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_obtener_usuario_login` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_obtener_usuario_login`(
+    IN p_identificador VARCHAR(150)
+)
+BEGIN
+    SELECT 
+        u.id_usuario,
+        u.username,
+        u.password_hash,
+        u.nombres,
+        u.apellidos,
+        u.modulo_acceso,
+        c.correo,
+        r.nombre AS rol_nombre,
+        eu.codigo AS estado_codigo
+    FROM usuarios u
+    LEFT JOIN usuario_correos c ON u.id_usuario = c.id_usuario AND c.es_principal = 1
+    LEFT JOIN roles r ON u.id_rol = r.id_rol
+    LEFT JOIN estados_usuarios eu ON u.id_estado_usuario = eu.id_estado_usuario
+    WHERE (u.username = p_identificador OR u.id_usuario IN (
+        SELECT uc.id_usuario FROM usuario_correos uc WHERE uc.correo = p_identificador
+    ))
+      AND u.deleted_at IS NULL
+    LIMIT 1;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_obtener_usuario_por_id` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_obtener_usuario_por_id`(
+    IN p_id_usuario INT
+)
+BEGIN
+    SELECT 
+        u.id_usuario,
+        u.username,
+        u.nombres,
+        u.apellidos,
+        u.modulo_acceso,
+        c.correo,
+        r.nombre AS rol_nombre,
+        eu.codigo AS estado_codigo
+    FROM usuarios u
+    LEFT JOIN usuario_correos c ON u.id_usuario = c.id_usuario AND c.es_principal = 1
+    LEFT JOIN roles r ON u.id_rol = r.id_rol
+    LEFT JOIN estados_usuarios eu ON u.id_estado_usuario = eu.id_estado_usuario
+    WHERE u.id_usuario = p_id_usuario 
+      AND u.deleted_at IS NULL
+    LIMIT 1;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_usuario_por_id` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`sigac_user`@`localhost` PROCEDURE `sp_usuario_por_id`(
+    IN p_id_usuario INT
+)
+BEGIN
+    SELECT 
+        u.id_usuario,
+        u.id_rol,
+        u.nombres,
+        u.apellidos,
+        u.modulo_acceso,
+        c.correo,
+        r.nombre AS rol_nombre,
+        eu.codigo AS estado_codigo
+    FROM usuarios u
+    INNER JOIN roles r ON u.id_rol = r.id_rol AND r.activo = 1
+    LEFT JOIN usuario_correos c ON u.id_usuario = c.id_usuario AND c.es_principal = 1 AND c.deleted_at IS NULL
+    LEFT JOIN estados_usuarios eu ON u.id_estado_usuario = eu.id_estado_usuario
+    WHERE u.id_usuario = p_id_usuario 
+      AND u.deleted_at IS NULL
+    LIMIT 1;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -1405,149 +1556,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-18 22:13:51
-
-DROP PROCEDURE IF EXISTS sp_autenticar_usuario;
-
-DELIMITER $$
-
-CREATE PROCEDURE sp_autenticar_usuario(
-    IN p_correo VARCHAR(150)
-)
-BEGIN
-    -- El INNER JOIN con roles activos impide autenticar usuarios sin un rol habilitado
-    SELECT 
-        u.id_usuario,
-        u.id_rol,
-        u.password_hash,
-        u.nombres,
-        u.apellidos,
-        c.correo,
-        r.nombre AS rol_nombre,
-        eu.codigo AS estado_codigo
-    FROM usuarios u
-    INNER JOIN roles r ON u.id_rol = r.id_rol AND r.activo = 1
-    INNER JOIN usuario_correos c ON u.id_usuario = c.id_usuario AND c.correo = p_correo AND c.deleted_at IS NULL
-    LEFT JOIN estados_usuarios eu ON u.id_estado_usuario = eu.id_estado_usuario
-    WHERE u.deleted_at IS NULL
-    LIMIT 1;
-END$$
-
-DELIMITER ;
-
-DROP TRIGGER IF EXISTS trg_solicitantes_after_insert;
-DROP TRIGGER IF EXISTS trg_solicitantes_after_update;
-DROP TRIGGER IF EXISTS trg_solicitantes_after_delete;
-
-DELIMITER $$
-
-CREATE TRIGGER trg_solicitantes_after_insert
-AFTER INSERT ON solicitantes
-FOR EACH ROW
-BEGIN
-    INSERT INTO auditoria_logs (
-        tabla_afectada,
-        id_registro,
-        accion,
-        valores_anteriores,
-        valores_nuevos,
-        usuario_id,
-        ip_origen
-    ) VALUES (
-        'solicitantes',
-        NEW.id_solicitante,
-        'INSERT',
-        NULL,
-        JSON_OBJECT(
-            'id_solicitante', NEW.id_solicitante,
-            'id_tipo_solicitante', NEW.id_tipo_solicitante,
-            'id_estado_solicitante', NEW.id_estado_solicitante,
-            'cedula_rif', NEW.cedula_rif,
-            'nombres', NEW.nombres,
-            'apellidos', NEW.apellidos,
-            'persona_contacto', NEW.persona_contacto
-        ),
-        @auditoria_usuario_id,
-        COALESCE(@auditoria_ip_origen, SUBSTRING_INDEX(USER(), '@', -1))
-    );
-END$$
-
-CREATE TRIGGER trg_solicitantes_after_update
-AFTER UPDATE ON solicitantes
-FOR EACH ROW
-BEGIN
-    DECLARE v_accion VARCHAR(10);
-    -- Las bajas lógicas modifican deleted_at vía UPDATE; aquí se clasifican como DELETE
-    IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
-        SET v_accion = 'DELETE';
-    ELSE
-        SET v_accion = 'UPDATE';
-    END IF;
-
-    INSERT INTO auditoria_logs (
-        tabla_afectada,
-        id_registro,
-        accion,
-        valores_anteriores,
-        valores_nuevos,
-        usuario_id,
-        ip_origen
-    ) VALUES (
-        'solicitantes',
-        NEW.id_solicitante,
-        v_accion,
-        JSON_OBJECT(
-            'id_solicitante', OLD.id_solicitante,
-            'id_tipo_solicitante', OLD.id_tipo_solicitante,
-            'id_estado_solicitante', OLD.id_estado_solicitante,
-            'cedula_rif', OLD.cedula_rif,
-            'nombres', OLD.nombres,
-            'apellidos', OLD.apellidos,
-            'persona_contacto', OLD.persona_contacto
-        ),
-        IF(v_accion = 'DELETE', NULL, JSON_OBJECT(
-            'id_solicitante', NEW.id_solicitante,
-            'id_tipo_solicitante', NEW.id_tipo_solicitante,
-            'id_estado_solicitante', NEW.id_estado_solicitante,
-            'cedula_rif', NEW.cedula_rif,
-            'nombres', NEW.nombres,
-            'apellidos', NEW.apellidos,
-            'persona_contacto', NEW.persona_contacto
-        )),
-        @auditoria_usuario_id,
-        COALESCE(@auditoria_ip_origen, SUBSTRING_INDEX(USER(), '@', -1))
-    );
-END$$
-
-CREATE TRIGGER trg_solicitantes_after_delete
-AFTER DELETE ON solicitantes
-FOR EACH ROW
-BEGIN
-    INSERT INTO auditoria_logs (
-        tabla_afectada,
-        id_registro,
-        accion,
-        valores_anteriores,
-        valores_nuevos,
-        usuario_id,
-        ip_origen
-    ) VALUES (
-        'solicitantes',
-        OLD.id_solicitante,
-        'DELETE',
-        JSON_OBJECT(
-            'id_solicitante', OLD.id_solicitante,
-            'id_tipo_solicitante', OLD.id_tipo_solicitante,
-            'id_estado_solicitante', OLD.id_estado_solicitante,
-            'cedula_rif', OLD.cedula_rif,
-            'nombres', OLD.nombres,
-            'apellidos', OLD.apellidos,
-            'persona_contacto', OLD.persona_contacto
-        ),
-        NULL,
-        @auditoria_usuario_id,
-        COALESCE(@auditoria_ip_origen, SUBSTRING_INDEX(USER(), '@', -1))
-    );
-END$$
-
-DELIMITER ;
+-- Dump completed on 2026-12-18 22:18:00
