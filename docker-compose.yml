@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    container_name: sigac_php_app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html/
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - DB_HOST=host.docker.internal
+      - DB_USER=sigac_user
+      - DB_PASS=Sigac2026.*
+      - DB_NAME=sigac_php
