@@ -165,3 +165,4 @@
         </div>
     </form>
 </div>
+<?php require __DIR__ . '/../layouts/historial.php'; ?>

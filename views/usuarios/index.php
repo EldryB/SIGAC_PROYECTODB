@@ -2,8 +2,9 @@
     <div class="card-header">
         <div>
             <h1 class="card-title">Gestión de Usuarios</h1>
-            <p class="card-subtitle">Listado de usuarios registrados, roles asignados y actualización de contraseñas</p>
+            <p class="card-subtitle">Administración de usuarios, roles asignados, contraseñas y altas/bajas del sistema</p>
         </div>
+        <a href="usuarios.php?action=crear" class="btn btn-primary">+ Nuevo Usuario</a>
     </div>
 
     <?php if (!empty($mensaje)): ?>
@@ -47,12 +48,13 @@
                         <td colspan="7" class="text-center text-muted py-4">No se encontraron usuarios.</td>
                     </tr>
                 <?php else: ?>
+                    <?php $idActual = (int)($_SESSION['usuario']['id_usuario'] ?? 0); ?>
                     <?php foreach ($usuarios as $item): ?>
                         <tr>
                             <td><?= (int)$item['id_usuario'] ?></td>
                             <td>
                                 <strong><?= htmlspecialchars(trim($item['nombres'] . ' ' . $item['apellidos'])) ?></strong>
-                                <?php if ((int)$item['id_usuario'] === (int)($_SESSION['usuario']['id_usuario'] ?? 0)): ?>
+                                <?php if ((int)$item['id_usuario'] === $idActual): ?>
                                     <span class="badge badge-info">Tú</span>
                                 <?php endif; ?>
                             </td>
@@ -67,7 +69,14 @@
                                 <?php endif; ?>
                             </td>
                             <td class="text-right table-actions">
-                                <a href="usuarios.php?action=cambiar_password&id=<?= (int)$item['id_usuario'] ?>" class="btn btn-sm btn-primary">Cambiar Contraseña</a>
+                                <a href="usuarios.php?action=editar&id=<?= (int)$item['id_usuario'] ?>" class="btn btn-sm btn-outline">Editar</a>
+                                <a href="usuarios.php?action=cambiar_password&id=<?= (int)$item['id_usuario'] ?>" class="btn btn-sm btn-secondary">Clave</a>
+                                <?php if ((int)$item['id_usuario'] !== $idActual): ?>
+                                    <form method="POST" action="usuarios.php?action=eliminar" style="display:inline-block;" onsubmit="return confirm('¿Está seguro de eliminar este usuario?');">
+                                        <input type="hidden" name="id" value="<?= (int)$item['id_usuario'] ?>">
+                                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                    </form>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

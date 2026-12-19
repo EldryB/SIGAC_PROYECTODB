@@ -37,6 +37,7 @@ class ComunicacionInternaController {
         $tipos = ComunicacionInterna::obtenerTipos();
         $prioridades = ComunicacionInterna::obtenerPrioridades();
         $estados = ComunicacionInterna::obtenerEstados();
+        $historial = $id ? ComunicacionInterna::obtenerHistorial($id) : [];
 
         require __DIR__ . '/../views/layouts/header.php';
         require __DIR__ . '/../views/comunicaciones_internas/form.php';
@@ -119,6 +120,7 @@ class ComunicacionInternaController {
             $tipos = ComunicacionInterna::obtenerTipos();
             $prioridades = ComunicacionInterna::obtenerPrioridades();
             $estados = ComunicacionInterna::obtenerEstados();
+            $historial = $id ? ComunicacionInterna::obtenerHistorial($id) : [];
 
             require __DIR__ . '/../views/layouts/header.php';
             require __DIR__ . '/../views/comunicaciones_internas/form.php';

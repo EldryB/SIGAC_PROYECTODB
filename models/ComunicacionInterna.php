@@ -68,7 +68,7 @@ class ComunicacionInterna {
         return $pdo->query("
             SELECT id_institucion, nombre
             FROM instituciones
-            WHERE deleted_at IS NULL AND tipo_institucion = 'INTERNO'
+            WHERE deleted_at IS NULL AND id_estado_institucion = 1 AND tipo_institucion = 'INTERNO'
             ORDER BY id_institucion ASC
         ")->fetchAll();
     }
@@ -199,6 +199,23 @@ class ComunicacionInterna {
             $pdo->rollBack();
             throw $e;
         }
+    }
+
+    public static function obtenerHistorial($id) {
+        $pdo = Database::getConnection();
+        $stmt = $pdo->prepare("
+            SELECT h.fecha_registro,
+                   h.observacion,
+                   eci.nombre AS estado_nombre,
+                   c.correo AS usuario_correo
+            FROM comunicaciones_internas_historial h
+            INNER JOIN estados_comunicaciones_internas eci ON h.id_estado = eci.id_estado_interno
+            LEFT JOIN usuario_correos c ON h.id_usuario = c.id_usuario AND c.es_principal = 1 AND c.deleted_at IS NULL
+            WHERE h.id_comunicacion_interna = ?
+            ORDER BY h.fecha_registro DESC, h.id_historial DESC
+        ");
+        $stmt->execute([(int)$id]);
+        return $stmt->fetchAll();
     }
 
     public static function eliminar($id, $usuarioId = null) {

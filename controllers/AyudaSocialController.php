@@ -42,6 +42,7 @@ class AyudaSocialController {
         $tipos = AyudaSocial::obtenerTiposAyuda();
         $prioridades = AyudaSocial::obtenerPrioridades();
         $estados = AyudaSocial::obtenerEstados();
+        $historial = $id ? AyudaSocial::obtenerHistorial($id) : [];
 
         require __DIR__ . '/../views/layouts/header.php';
         require __DIR__ . '/../views/ayudas_sociales/form.php';
@@ -139,6 +140,7 @@ class AyudaSocialController {
             $tipos = AyudaSocial::obtenerTiposAyuda();
             $prioridades = AyudaSocial::obtenerPrioridades();
             $estados = AyudaSocial::obtenerEstados();
+            $historial = $id ? AyudaSocial::obtenerHistorial($id) : [];
 
             require __DIR__ . '/../views/layouts/header.php';
             require __DIR__ . '/../views/ayudas_sociales/form.php';

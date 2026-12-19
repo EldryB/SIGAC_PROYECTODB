@@ -178,6 +178,37 @@ require __DIR__ . '/views/layouts/header.php';
                 </div>
             <?php endif; ?>
 
+            <?php if (tienePermiso('instituciones')): ?>
+                <div class="module-card">
+                    <div class="module-card-top">
+                        <div class="module-icon-box bg-blue">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+                                <line x1="9" y1="6" x2="9" y2="6"></line>
+                                <line x1="15" y1="6" x2="15" y2="6"></line>
+                                <line x1="9" y1="10" x2="9" y2="10"></line>
+                                <line x1="15" y1="10" x2="15" y2="10"></line>
+                                <path d="M9 22v-4h6v4"></path>
+                            </svg>
+                        </div>
+                        <span class="badge badge-success">Administración</span>
+                    </div>
+                    <h3 class="module-title">Instituciones</h3>
+                    <p class="module-description">
+                        Registro y mantenimiento de dependencias internas y entes externos utilizados en solicitudes y comunicaciones.
+                    </p>
+                    <div class="module-footer">
+                        <a href="instituciones.php" class="btn btn-primary btn-block">
+                            <span>Gestionar Instituciones</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <?php if (tienePermiso('usuarios')): ?>
                 <div class="module-card">
                     <div class="module-card-top">
@@ -191,7 +222,7 @@ require __DIR__ . '/views/layouts/header.php';
                     </div>
                     <h3 class="module-title">Usuarios</h3>
                     <p class="module-description">
-                        Visualización de los usuarios del sistema, sus roles asignados y actualización de contraseñas de acceso.
+                        Administración completa de usuarios del sistema, roles asignados, estados y cambio de contraseñas.
                     </p>
                     <div class="module-footer">
                         <a href="usuarios.php" class="btn btn-primary btn-block">

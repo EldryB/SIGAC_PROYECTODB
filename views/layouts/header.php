@@ -75,6 +75,19 @@ $usuarioSesion = $_SESSION['usuario'] ?? null;
                         <span>Com. Externas</span>
                     </a>
                 <?php endif; ?>
+                <?php if (tienePermiso('instituciones')): ?>
+                    <a href="instituciones.php" class="nav-link <?= ($paginaActual === 'instituciones.php') ? 'active' : '' ?>">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+                            <line x1="9" y1="6" x2="9" y2="6"></line>
+                            <line x1="15" y1="6" x2="15" y2="6"></line>
+                            <line x1="9" y1="10" x2="9" y2="10"></line>
+                            <line x1="15" y1="10" x2="15" y2="10"></line>
+                            <path d="M9 22v-4h6v4"></path>
+                        </svg>
+                        <span>Instituciones</span>
+                    </a>
+                <?php endif; ?>
                 <?php if (tienePermiso('usuarios')): ?>
                     <a href="usuarios.php" class="nav-link <?= ($paginaActual === 'usuarios.php') ? 'active' : '' ?>">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

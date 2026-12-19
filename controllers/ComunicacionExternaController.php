@@ -39,6 +39,7 @@ class ComunicacionExternaController {
         $tipos = ComunicacionExterna::obtenerTipos();
         $prioridades = ComunicacionExterna::obtenerPrioridades();
         $estados = ComunicacionExterna::obtenerEstados();
+        $historial = $id ? ComunicacionExterna::obtenerHistorial($id) : [];
 
         require __DIR__ . '/../views/layouts/header.php';
         require __DIR__ . '/../views/comunicaciones_externas/form.php';
@@ -130,6 +131,7 @@ class ComunicacionExternaController {
             $tipos = ComunicacionExterna::obtenerTipos();
             $prioridades = ComunicacionExterna::obtenerPrioridades();
             $estados = ComunicacionExterna::obtenerEstados();
+            $historial = $id ? ComunicacionExterna::obtenerHistorial($id) : [];
 
             require __DIR__ . '/../views/layouts/header.php';
             require __DIR__ . '/../views/comunicaciones_externas/form.php';
